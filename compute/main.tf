@@ -1,5 +1,3 @@
-
-
 locals {
   name_prefix = "${var.project}-${var.environment}"
   tags = {
@@ -29,6 +27,6 @@ module "compute" {
   create_asg_kms_grant        = var.create_asg_kms_grant
   app_source_dir              = "${path.root}/documind-app/app"
   apmix_api_key_value           = var.apmix_api_key_value
+  apmix_model                   = var.apmix_model
 }
-
 

@@ -10,6 +10,12 @@ variable "apmix_api_key_value" {
   sensitive   = true
 }
 
+variable "apmix_model" {
+  description = "APMIX.AI model used by DocuMind for document summarization."
+  type        = string
+  default     = "claude-sonnet-4-6-free"
+}
+
 variable "canary_users" {
   type = map(object({
     name = string

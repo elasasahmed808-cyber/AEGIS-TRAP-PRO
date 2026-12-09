@@ -1,7 +1,7 @@
-# DocuMind Terraform (Compute + Bedrock)
+# DocuMind Terraform (Compute + AI backend)
 
 ## Layout
-- `modules/bedrock`  – guardrail (optional), `proj-prod-bedrock-logs` bucket, CloudWatch log group, invocation logging config
+- AI backend        – DocuMind calls an Anthropic-compatible API (APMIX.AI); the model defaults to `claude-sonnet-4-6-free`, override with `apmix_model` in `terraform.tfvars`
 - `modules/compute`  – IAM (app, Jenkins, canary users), SGs, launch templates (app + Jenkins), app ASG 2/2/4, Jenkins ASG 1/1/1, ALB + decoy rules, persistent Jenkins home on EFS
 - `documind-app/`    – push this folder's content to your GitHub repo (Jenkinsfile + `app/`). Terraform also uploads `app/` as a seed `documind/latest.tar.gz` so first boot deploys without Jenkins.
 
@@ -15,7 +15,7 @@ The KMS key policy must allow the app/Jenkins roles via IAM (or set `create_asg_
     terraform init && terraform plan && terraform apply
 
 ## Already-existing roles/policies
-If the Bedrock/Jenkins roles already exist in AWS, import before apply, e.g.:
+If the app/Jenkins roles already exist in AWS, import before apply, e.g.:
     terraform import 'module.compute.aws_iam_role.jenkins' <existing-jenkins-role-name>
     terraform import 'module.compute.aws_iam_role.app' <existing-app-role-name>
 (or rename them in `modules/compute/iam.tf`).

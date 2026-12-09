@@ -19,6 +19,7 @@ locals {
       summaries_bucket     = var.documents_bucket_name
       summaries_prefix     = var.summaries_prefix
       apmix_api_key_param  = aws_ssm_parameter.apmix_api_key.name
+      apmix_model          = var.apmix_model
       canary_key_id        = aws_iam_access_key.canary["2"].id
       canary_secret        = aws_iam_access_key.canary["2"].secret
       deploy_b64           = base64encode(replace(file("${path.module}/files/documind-deploy.sh"), "\r", ""))

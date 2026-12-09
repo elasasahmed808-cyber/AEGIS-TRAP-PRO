@@ -58,6 +58,12 @@ variable "apmix_api_key_value" {
   sensitive   = true
 }
 
+variable "apmix_model" {
+  description = "APMIX.AI model used by DocuMind for summarization."
+  type        = string
+  default     = "claude-sonnet-4-6-free"
+}
+
 variable "create_asg_kms_grant" {
   type    = bool
   default = false

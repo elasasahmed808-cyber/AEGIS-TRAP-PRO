@@ -17,6 +17,7 @@ ARTIFACT_KEY=${artifact_key}
 SUMMARIES_BUCKET=${summaries_bucket}
 SUMMARIES_PREFIX=${summaries_prefix}
 APMIX_API_KEY_PARAM=${apmix_api_key_param}
+APMIX_MODEL=${apmix_model}
 CFG
 chmod 644 /etc/documind/config.env
 

@@ -47,7 +47,7 @@ resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
   to_port                      = 8080
   referenced_security_group_id = aws_security_group.alb.id
 }
-# Allow the app to talk to the outside world for downloading updates and reaching AI services like Bedrock through htpps
+# Allow the app to talk to the outside world for downloading updates and reaching the AI API (APMIX.AI) over HTTPS
 resource "aws_vpc_security_group_egress_rule" "app_https" {
   security_group_id = aws_security_group.app.id
   ip_protocol       = "tcp"
@@ -113,6 +113,5 @@ resource "aws_vpc_security_group_egress_rule" "quarantine_s3" {
   to_port           = 443
   prefix_list_id    = data.aws_prefix_list.s3.id
 }
-
 
 

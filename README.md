@@ -5,7 +5,7 @@
   <img alt="IaC" src="https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white">
   <img alt="Automation" src="https://img.shields.io/badge/Automation-Python%20Lambda-3776AB?logo=python&logoColor=white">
   <img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-Jenkins%20%2B%20GitHub%20Actions-D24939?logo=jenkins&logoColor=white">
-  <img alt="AI backend" src="https://img.shields.io/badge/AI%20Backend-Amazon%20Bedrock-01A88D">
+  <img alt="AI backend" src="https://img.shields.io/badge/AI%20Backend-Claude%20Sonnet%204.6-D97757">
 </p>
 
 > **AEGIS-TRAP** is a defense-in-depth AWS security project built around **DocuMind** — an AI-powered document summarization app. It demonstrates a complete blue-team loop on a real workload: hardened infrastructure as code, managed threat detection, deception with honeypots and canaries, automated incident response, and forensics-ready evidence handling.
@@ -14,7 +14,7 @@
 
 AEGIS-TRAP answers one question: **when an attacker hits a real workload on AWS, can we detect them, trick them into revealing themselves, and stop them automatically — with evidence that holds up afterwards?**
 
-The workload being protected is **DocuMind**, a document-summarization application that calls an AI model through **Amazon Bedrock**. The app runs on EC2 Auto Scaling behind an Application Load Balancer, and its releases are built and shipped by a Jenkins pipeline triggered from GitHub Actions. Everything — network, compute and security tooling — is provisioned with **Terraform**.
+The workload being protected is **DocuMind**, a document-summarization application that calls **Claude Sonnet 4.6** (`claude-sonnet-4-6-free`) through an Anthropic-compatible API (APMIX.AI). The app runs on EC2 Auto Scaling behind an Application Load Balancer, and its releases are built and shipped by a Jenkins pipeline triggered from GitHub Actions. Everything — network, compute and security tooling — is provisioned with **Terraform**.
 
 Around the workload the project layers four security capabilities:
 
@@ -27,10 +27,10 @@ Around the workload the project layers four security capabilities:
 
 ## Protected workload: DocuMind
 
-- **App**: DocuMind — AI document summarization; the application code lives in the separate [Documind-app repository](https://github.com/BaraaMohamed2311/Documind-app).
+- **App**: DocuMind — AI document summarization; the application code lives in the separate [Documind-app repository](https://github.com/BaraaMohamed2311/Documind-app) and is also seeded from [`compute/documind-app/`](compute/documind-app/).
 - **Compute**: app Auto Scaling group (min 2 / desired 2 / max 4) in **private subnets**; AMI configurable (hardened AMI recommended).
 - **Serving**: Application Load Balancer with HTTPS, plus **decoy paths that always answer 404 and get logged** — anyone poking around the wrong URL is announcing themselves.
-- **AI**: summarization through Amazon Bedrock with invocation logging and an optional guardrail (dedicated `proj-prod-bedrock-logs` bucket per the compute stack design); the model ID is configurable, e.g. `anthropic.claude-3-haiku-20240307-v1:0`.
+- **AI**: summarization via **Claude Sonnet 4.6** (`claude-sonnet-4-6-free`) through an Anthropic-compatible API (APMIX.AI); the API key is stored in SSM Parameter Store and the model is Terraform-configurable via `apmix_model`.
 - **CI/CD**: Jenkins in its own ASG (1/1/1) behind the same ALB at `/jenkins`; Jenkins home persisted on EFS so the job survives instance replacement.
 
 ## Architecture
@@ -41,7 +41,7 @@ GitHub Actions ──build trigger──► Application Load Balancer ──/jen
                                        └──app targets──► DocuMind app (ASG 2/2/4, private subnets)
                                                               │
                                                               ▼
-                                                   Amazon Bedrock (AI summarization)
+                                                   APMIX.AI · Claude Sonnet 4.6 (Anthropic-compatible API)
 
 Security planes (all Terraform-managed):
   Detection : GuardDuty · Security Hub · Detective · Inspector · Macie · Config ·
@@ -116,7 +116,7 @@ Design rules: one **least-privilege IAM role per playbook**, every playbook runs
 .
 ├── documentation.pdf                     # project guide: team areas, S3 bucket matrix, phases 1–7, key rules
 ├── AEGIS-TRAP Roadmap Infographic.html   # visual roadmap of the whole project
-├── compute/                              # Terraform stack: app + Jenkins compute, ALB, Bedrock
+├── compute/                              # Terraform stack: app + Jenkins compute, ALB, AI model config
 │   ├── modules/compute/                  # IAM, SGs, launch templates, ASGs, ALB, EFS, SSM, OIDC, canary alerts
 │   ├── documind-app/                     # Jenkinsfile + app payload (seed artifact source)
 │   └── terraform.tfvars.example
@@ -161,7 +161,7 @@ terraform plan
 terraform apply
 ```
 
-If the Bedrock/Jenkins IAM roles already exist in the account, import them before applying (see [`compute/README.md`](compute/README.md)).
+If the app/Jenkins IAM roles already exist in the account, import them before applying (see [`compute/README.md`](compute/README.md)).
 
 ## Cost estimate
 
